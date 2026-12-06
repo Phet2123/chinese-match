@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จับคู่สัตว์ภาษาจีน</title>
+<style>
+:root{--bg:#fff6e5;--ink:#3b2b2b;--card:#fff;--back:#e8564a;--ok:#d9f5d6;--accent:#e8564a}
+@media (prefers-color-scheme:dark){:root{--bg:#231c1f;--ink:#fbeee4;--card:#3a2f34;--back:#b83f36;--ok:#2f5136;--accent:#ff8a7a}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Thai",sans-serif;text-align:center;padding:16px}
+h1{margin:4px 0;font-size:1.6rem}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px}
+button,select{font:inherit;border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;max-width:720px;margin:auto}
+.card{aspect-ratio:3/4;padding:4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid var(--accent);min-width:0;transition:transform .15s}
+.card:active{transform:scale(.96)}
+.down{background:var(--back);color:#fff;font-size:2.2rem}
+.sel{outline:4px solid #f5b301}
+.done{background:var(--ok);border-color:#4caf50}
+.card svg{width:90%}
+.hz{font-size:2rem;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.py{font-size:1.2rem}
+.th{font-size:.85rem}
+#msg{min-height:3.2em;margin:12px;font-size:1.15rem}
+</style>
+</head>
+<body>
+<h1>🀄 จับคู่สัตว์ภาษาจีน</h1>
+<div class="bar">
+<select id="mode" aria-label="ระดับ"><option value="2">ง่าย: รูป + ตัวจีน/พินอิน</option><option value="3">ท้าทาย: รูป + ตัวจีน + พินอิน</option></select>
+<select id="count" aria-label="จำนวนสัตว์"><option value="4">4 ตัว</option><option value="6" selected>6 ตัว</option><option value="8">8 ตัว</option><option value="10">10 ตัว</option></select>
+<select id="face" aria-label="การวางไพ่"><option value="down">คว่ำไพ่ (ฝึกจำ)</option><option value="up">หงายไพ่ (ฝึกอ่าน)</option></select>
+<button id="new">เริ่มใหม่</button>
+</div>
+<div id="stat"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="board"></div>
+<script>
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#222"/><circle cx="${x+2}" cy="${y-2}" r="1.6" fill="#fff"/>`;
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const p=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const line=d=>`<path d="${d}" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>`;
+const cheeks=c(26,68,6,"#ff8fa3")+c(74,68,6,"#ff8fa3");
+const eyes=eye(36,52)+eye(64,52);
+const smile=line("M42 70Q46 76 50 70Q54 76 58 70");
+const head=f=>c(50,58,36,f);
+const nose=c(50,64,4,"#222");
+const A=[
+["猫","māo","แมว",p("M16 50L18 10L46 28ZM84 50L82 10L54 28Z","#f4a340")+head("#f4a340")+cheeks+eyes+nose+smile+line("M8 60L24 63M8 72L24 70M92 60L76 63M92 72L76 70")],
+["狗","gǒu","สุนัข",head("#d9a066")+e(15,48,11,25,"#8a5a34")+e(85,48,11,25,"#8a5a34")+e(50,71,20,15,"#fbe6c8")+eyes+nose+smile+e(50,82,5,7,"#ff6f7d")],
+["兔子","tùzi","กระต่าย",e(34,24,10,24,"#eee4e8")+e(66,24,10,24,"#eee4e8")+e(34,24,4,17,"#ffb3c1")+e(66,24,4,17,"#ffb3c1")+head("#eee4e8")+cheeks+eyes+nose+smile+'<path d="M45 74h10v9q-5 3-10 0zM50 74v10" fill="#fff" stroke="#b9a9b0"/>'],
+["熊猫","xióngmāo","แพนด้า",c(21,28,14,"#222")+c(79,28,14,"#222")+head("#fff")+'<circle cx="50" cy="58" r="36" fill="none" stroke="#222" stroke-width="1.5"/>'+e(35,53,11,13,"#222")+e(65,53,11,13,"#222")+c(36,52,5,"#fff")+c(64,52,5,"#fff")+c(36,53,3,"#222")+c(64,53,3,"#222")+nose+smile],
+["猪","zhū","หมู",p("M16 46L16 14L44 26ZM84 46L84 14L56 26Z","#f58ca6")+head("#ffb6c8")+cheeks+eyes+e(50,68,16,11,"#f58ca6")+e(44,68,3,5,"#8c3b52")+e(56,68,3,5,"#8c3b52")+line("M42 84Q50 89 58 84")],
+["青蛙","qīngwā","กบ",c(30,30,17,"#6cc35a")+c(70,30,17,"#6cc35a")+e(50,62,40,32,"#6cc35a")+c(30,29,11,"#fff")+c(70,29,11,"#fff")+eye(30,30)+eye(70,30)+cheeks+line("M32 68Q50 86 68 68")],
+["熊","xióng","หมี",c(21,28,14,"#9b6a43")+c(79,28,14,"#9b6a43")+c(21,28,7,"#e8c29a")+c(79,28,7,"#e8c29a")+head("#9b6a43")+e(50,71,18,14,"#e8c29a")+eyes+nose+smile],
+["老虎","lǎohǔ","เสือ",c(21,28,13,"#f59324")+c(79,28,13,"#f59324")+head("#f59324")+p("M43 23L50 42L57 23ZM15 52L30 58L15 63ZM85 52L70 58L85 63Z","#3a2416")+e(50,73,19,13,"#fff")+eyes+nose+smile],
+["鸡","jī","ไก่",c(38,20,9,"#e53935")+c(50,15,10,"#e53935")+c(62,20,9,"#e53935")+head("#ffe066")+cheeks+eyes+p("M38 64L50 56L62 64L50 76Z","#f57c00")+e(50,83,5,8,"#e53935")],
+["老鼠","lǎoshǔ","หนู",c(19,29,19,"#a9adb8")+c(81,29,19,"#a9adb8")+c(19,29,11,"#ffb3c1")+c(81,29,11,"#ffb3c1")+e(50,62,31,32,"#a9adb8")+eyes+c(50,68,5,"#ff6f7d")+line("M18 66L35 70M18 78L35 75M82 66L65 70M82 78L65 75M42 80Q50 86 58 80")]
+];
+const $=id=>document.getElementById(id);
+let open=[],found=0,moves=0,total=0,need=2,lock=false,start=0,timer,gen=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+function face(k){const [h,y,t,art]=A[k.i];
+ if(k.type==="pic")return `<svg viewBox="0 0 100 100" role="img" aria-label="${t}">${art}</svg><span class="th">${t}</span>`;
+ if(k.type==="hz")return `<span class="hz">${h}</span>`;
+ if(k.type==="py")return `<span class="py">${y}</span>`;
+ return `<span class="py">${y}</span><span class="hz">${h}</span>`}
+function draw(k){const show=$("face").value==="up"||k.done||open.includes(k);
+ k.el.className="card"+(show?"":" down")+(k.done?" done":"")+(open.includes(k)?" sel":"");
+ k.el.innerHTML=show?face(k):"？";
+ k.el.setAttribute("aria-label",show?(k.type==="pic"?"รูป"+A[k.i][2]:k.el.textContent):"ไพ่คว่ำ")}
+function stat(){$("stat").textContent=`จับคู่ได้ ${found}/${total} · เปิด ${moves} ครั้ง · ${start?(Date.now()-start)/1000|0:0} วินาที`}
+function newGame(){gen++;clearInterval(timer);need=+$("mode").value;total=+$("count").value;open=[];found=moves=start=0;lock=false;
+ $("msg").textContent=need===2?"เลือกไพ่ 2 ใบที่เป็นสัตว์ตัวเดียวกัน":"เลือกไพ่ 3 ใบ: รูป ตัวจีน และพินอิน";
+ const types=need===2?["pic","both"]:["pic","hz","py"];
+ const deck=shuffle(shuffle([...A.keys()]).slice(0,total).flatMap(i=>types.map(type=>({i,type}))));
+ $("board").replaceChildren(...deck.map(k=>{k.el=document.createElement("button");k.el.onclick=()=>pick(k);draw(k);return k.el}));stat()}
+function pick(k){if(lock||k.done||open.includes(k))return;
+ if(!start){start=Date.now();timer=setInterval(stat,1000)}
+ open.push(k);draw(k);if(k.type!=="pic")say(A[k.i][0]);
+ const same=open.every(o=>o.i===open[0].i);
+ if(same&&open.length<need)return;
+ moves++;const set=open;
+ if(same){set.forEach(o=>o.done=true);open=[];set.forEach(draw);found++;const [h,y,t]=A[k.i];say(h);
+  $("msg").textContent=`ถูกต้อง! ${h} (${y}) = ${t}`;
+  if(found===total){clearInterval(timer);$("msg").textContent=`🎉 เก่งมาก! ครบแล้ว ใช้ ${(Date.now()-start)/1000|0} วินาที เปิด ${moves} ครั้ง`}}
+ else{lock=true;$("msg").textContent="ยังไม่ใช่ ลองใหม่นะ";const g=gen;
+  setTimeout(()=>{if(g!==gen)return;open=[];set.forEach(draw);lock=false},1200)}
+ stat()}
+["mode","count","face","new"].forEach(id=>$(id)[id==="new"?"onclick":"onchange"]=newGame);
+newGame();
+</script>
+</body>
+</html>
